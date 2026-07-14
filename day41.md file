@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Center — Your Money, Mapped</title>
+<style>
+:root{
+  --ink:#0f1720; --paper:#f6f3ec; --paper2:#efe9dc;
+  --accent:#1f7a5c; --accent2:#c98a2c; --danger:#b5423a;
+  --line:#d8d0bd; --muted:#6b6357; --card:#fffdf8;
+  --shadow: 0 2px 10px rgba(15,23,32,.06);
+  --radius: 10px;
+  --font-display: 'Georgia', 'Iowan Old Style', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+[data-theme="dark"]{
+  --ink:#eee6d6; --paper:#14181c; --paper2:#1b2126;
+  --accent:#4fd1a5; --accent2:#e0a94f; --danger:#e2685f;
+  --line:#2b333a; --muted:#8b93989; --muted:#93a0a8; --card:#191f24;
+  --shadow: 0 2px 14px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper); color:var(--ink); font-family:var(--font-body);
+  transition:background .3s,color .3s; line-height:1.5;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px;}
+::selection{background:var(--accent);color:var(--paper);}
+
+/* HEADER */
+header.top{
+  position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);
+}
+.topbar{max-width:1180px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:baseline;gap:10px;}
+.brand .mark{font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.5px;}
+.brand .mark span{color:var(--accent);}
+.brand .tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;}
+.topActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+button, .btn{
+  font-family:var(--font-body); border:1px solid var(--line); background:var(--card); color:var(--ink);
+  padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;
+}
+button:hover,.btn:hover{border-color:var(--accent);color:var(--accent);}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+button.primary:hover{filter:brightness(1.08);color:#fff;}
+button.ghost{background:transparent;}
+button.small{padding:6px 10px;font-size:12px;}
+
+nav.tabs{
+  max-width:1180px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;
+  border-top:1px solid var(--line);
+}
+nav.tabs button.tab{
+  border:none;background:none;padding:11px 14px;font-size:13px;color:var(--muted);
+  border-bottom:2px solid transparent;border-radius:0;white-space:nowrap;font-weight:600;
+}
+nav.tabs button.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+nav.tabs button.tab:hover{color:var(--ink);}
+
+/* SECTIONS */
+section.panel{display:none;padding-top:28px;animation:fadein .35s ease;}
+section.panel.active{display:block;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+h1.pageTitle{font-family:var(--font-display);font-size:28px;margin:0 0 4px;}
+p.pageSub{color:var(--muted);margin:0 0 24px;font-size:14px;}
+
+.grid{display:grid;gap:16px;}
+.grid.cols-4{grid-template-columns:repeat(4,1fr);}
+.grid.cols-3{grid-template-columns:repeat(3,1fr);}
+.grid.cols-2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:900px){.grid.cols-4{grid-template-columns:repeat(2,1fr);} .grid.cols-3{grid-template-columns:repeat(2,1fr);} .grid.cols-2{grid-template-columns:1fr;}}
+@media(max-width:560px){.grid.cols-4{grid-template-columns:1fr;}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;}
+.stat{font-family:var(--font-display);font-size:30px;font-weight:700;}
+.stat.small{font-size:22px;}
+.stat.up{color:var(--accent);} .stat.down{color:var(--danger);}
+.delta{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* HERO / SCORE */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-bottom:24px;}
+@media(max-width:900px){.hero{grid-template-columns:1fr;}}
+.scoreCard{background:linear-gradient(150deg,var(--card),var(--paper2));border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;gap:24px;align-items:center;box-shadow:var(--shadow);}
+.dial{position:relative;width:140px;height:140px;flex:none;}
+.dial svg{transform:rotate(-90deg);}
+.dial .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-display);}
+.dial .num b{font-size:34px;line-height:1;}
+.dial .num span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.scoreText h2{font-family:var(--font-display);margin:0 0 6px;font-size:19px;}
+.scoreText p{margin:0 0 10px;color:var(--muted);font-size:13.5px;}
+.tagRow{display:flex;gap:6px;flex-wrap:wrap;}
+.pill{font-size:11px;background:var(--paper2);border:1px solid var(--line);padding:4px 10px;border-radius:20px;color:var(--muted);}
+.pill.good{color:var(--accent);border-color:var(--accent);}
+.pill.warn{color:var(--accent2);border-color:var(--accent2);}
+.pill.bad{color:var(--danger);border-color:var(--danger);}
+
+.receipt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);font-family:var(--font-mono);position:relative;}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:8px;background:
+  linear-gradient(45deg,transparent 50%,var(--paper) 50%) 0 0/10px 10px repeat-x;}
+.receipt::before{top:-8px;} .receipt::after{bottom:-8px;transform:rotate(180deg);}
+.receipt h4{font-family:var(--font-display);text-align:center;margin:0 0 10px;letter-spacing:1px;font-size:14px;}
+.rline{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line);}
+.rline b{font-weight:700;}
+.rtotal{display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding-top:8px;margin-top:4px;border-top:1px solid var(--ink);}
+
+/* AI insight box */
+.insight{border-left:3px solid var(--accent);background:var(--paper2);padding:12px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin-bottom:10px;}
+.insight.warn{border-color:var(--accent2);}
+.insight.bad{border-color:var(--danger);}
+.insight b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:3px;}
+
+/* forms */
+.formRow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;margin-bottom:14px;}
+@media(max-width:700px){.formRow{grid-template-columns:1fr;}}
+input,select{
+  font-family:var(--font-body);padding:9px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);font-size:13.5px;width:100%;
+}
+input:focus,select:focus,button:focus{outline:2px solid var(--accent);outline-offset:1px;}
+label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:4px;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line);}
+td{padding:9px 6px;border-bottom:1px solid var(--line);}
+tr:last-child td{border-bottom:none;}
+.tagcat{font-size:11px;background:var(--paper2);padding:2px 8px;border-radius:20px;}
+.del{color:var(--danger);cursor:pointer;background:none;border:none;font-size:14px;padding:2px 6px;}
+
+/* progress */
+.barTrack{height:9px;border-radius:6px;background:var(--paper2);overflow:hidden;}
+.barFill{height:100%;background:var(--accent);border-radius:6px;transition:width .5s;}
+.barFill.warn{background:var(--accent2);} .barFill.bad{background:var(--danger);}
+
+canvas{max-width:100%;}
+
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--ink);text-transform:none;letter-spacing:0;margin-bottom:10px;cursor:pointer;}
+.checklist input[type=checkbox]{width:auto;margin-top:3px;}
+
+.tipCard{border-left:3px solid var(--accent2);}
+.footNote{text-align:center;color:var(--muted);font-size:12px;margin-top:50px;padding-top:20px;border-top:1px solid var(--line);}
+
+@media print{
+  header.top,nav.tabs,.noprint{display:none!important;}
+  section.panel{display:block!important;}
+  body{background:#fff;color:#000;}
+  .card{box-shadow:none;break-inside:avoid;}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">Ledger<span>Line</span></div>
+      <div class="tag">Financial Command Center · Student</div>
+    </div>
+    <div class="topActions noprint">
+      <button id="themeBtn" class="ghost small">🌙 Dark</button>
+      <button id="printBtn" class="small">🖨 Print Report</button>
+      <button id="resetBtn" class="small">↺ Reset Data</button>
+    </div>
+  </div>
+  <nav class="tabs noprint" id="tabs"></nav>
+</header>
+
+<div class="wrap">
+
+<!-- OVERVIEW -->
+<section class="panel active" id="panel-overview">
+  <h1 class="pageTitle">Good to see you, Madhav 👋</h1>
+  <p class="pageSub">Here's where your money stands this month.</p>
+
+  <div class="hero">
+    <div class="scoreCard">
+      <div class="dial">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="60" fill="none" stroke="var(--paper2)" stroke-width="12"/>
+          <circle id="scoreArc" cx="70" cy="70" r="60" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377"/>
+        </svg>
+        <div class="num"><b id="scoreNum">--</b><span>Health Score</span></div>
+      </div>
+      <div class="scoreText">
+        <h2 id="scoreLabel">Calculating...</h2>
+        <p id="scoreDesc">Add a few transactions and your goal to see your score.</p>
+        <div class="tagRow" id="scoreTags"></div>
+      </div>
+    </div>
+    <div class="receipt">
+      <h4>★ MONTHLY SUMMARY ★</h4>
+      <div class="rline"><span>Income</span><b id="rIncome">₹0</b></div>
+      <div class="rline"><span>Expenses</span><b id="rExpense">₹0</b></div>
+      <div class="rline"><span>EMI / Debt</span><b id="rDebt">₹0</b></div>
+      <div class="rline"><span>Saved to goals</span><b id="rSaved">₹0</b></div>
+      <div class="rtotal"><span>Net Cash Flow</span><span id="rNet">₹0</span></div>
+    </div>
+  </div>
+
+  <div class="grid cols-4" style="margin-bottom:24px;">
+    <div class="card"><h3>Total Income</h3><div class="stat up" id="ovIncome">₹0</div><div class="delta">this month</div></div>
+    <div class="card"><h3>Total Expenses</h3><div class="stat down" id="ovExpense">₹0</div><div class="delta" id="ovExpenseDelta">—</div></div>
+    <div class="card"><h3>Savings Rate</h3><div class="stat" id="ovSavingsRate">0%</div><div class="delta">of income kept</div></div>
+    <div class="card"><h3>Debt / EMI Load</h3><div class="stat" id="ovDebtLoad">₹0</div><div class="delta">due monthly</div></div>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Spending by Category</h3>
+      <canvas id="pieChart" height="220"></canvas>
+    </div>
+    <div class="card">
+      <h3>AI Recommendations</h3>
+      <div id="aiInsights"></div>
+    </div>
+  </div>
+</section>
+
+<!-- INCOME -->
+<section class="panel" id="panel-income">
+  <h1 class="pageTitle">Income</h1>
+  <p class="pageSub">Track every rupee coming in — job, internship, gigs, pocket money.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Add Income</h3>
+    <div class="formRow">
+      <div><label>Source</label><input id="inSrc" placeholder="e.g. Internship stipend"></div>
+      <div><label>Amount (₹)</label><input id="inAmt" type="number" placeholder="15000"></div>
+      <div><label>Frequency</label><select id="inFreq"><option>Monthly</option><option>One-time</option><option>Weekly</option></select></div>
+      <button class="primary" onclick="addIncome()">+ Add</button>
+    </div>
+    <table><thead><tr><th>Source</th><th>Frequency</th><th>Amount</th><th></th></tr></thead><tbody id="incomeTable"></tbody></table>
+  </div>
+</section>
+
+<!-- EXPENSES -->
+<section class="panel" id="panel-expenses">
+  <h1 class="pageTitle">Expenses</h1>
+  <p class="pageSub">Every outflow, categorized automatically for your student life.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Add Expense</h3>
+    <div class="formRow">
+      <div><label>Description</label><input id="exDesc" placeholder="e.g. Canteen, Recharge, Movie"></div>
+      <div><label>Amount (₹)</label><input id="exAmt" type="number" placeholder="200"></div>
+      <div><label>Category</label>
+        <select id="exCat">
+          <option>Food & Canteen</option><option>Transport</option><option>Mobile/Data</option>
+          <option>Entertainment</option><option>Shopping</option><option>Study Material</option>
+          <option>Subscriptions</option><option>Other</option>
+        </select>
+      </div>
+      <button class="primary" onclick="addExpense()">+ Add</button>
+    </div>
+    <table><thead><tr><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="expenseTable"></tbody></table>
+  </div>
+</section>
+
+<!-- BUDGETS -->
+<section class="panel" id="panel-budgets">
+  <h1 class="pageTitle">Budgets</h1>
+  <p class="pageSub">Set monthly limits per category and watch them in real time.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Set Budget</h3>
+    <div class="formRow" style="grid-template-columns:1fr 1fr auto;">
+      <div><label>Category</label>
+        <select id="bgCat">
+          <option>Food & Canteen</option><option>Transport</option><option>Mobile/Data</option>
+          <option>Entertainment</option><option>Shopping</option><option>Study Material</option>
+          <option>Subscriptions</option><option>Other</option>
+        </select>
+      </div>
+      <div><label>Monthly Limit (₹)</label><input id="bgAmt" type="number" placeholder="1000"></div>
+      <button class="primary" onclick="setBudget()">Save</button>
+    </div>
+  </div>
+  <div class="grid cols-2" id="budgetCards"></div>
+</section>
+
+<!-- DEBT -->
+<section class="panel" id="panel-debt">
+  <h1 class="pageTitle">Debt & EMIs</h1>
+  <p class="pageSub">Education loans, credit card dues, or borrowed money — tracked and planned.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Add Debt / EMI</h3>
+    <div class="formRow">
+      <div><label>Name</label><input id="dbName" placeholder="e.g. Education loan"></div>
+      <div><label>Total Outstanding (₹)</label><input id="dbTotal" type="number" placeholder="50000"></div>
+      <div><label>Monthly EMI (₹)</label><input id="dbEmi" type="number" placeholder="2000"></div>
+      <button class="primary" onclick="addDebt()">+ Add</button>
+    </div>
+  </div>
+  <div class="grid cols-2" id="debtCards"></div>
+  <div class="card" style="margin-top:20px;">
+    <h3>Debt Payoff Simulator</h3>
+    <div class="formRow" style="grid-template-columns:1fr 1fr;">
+      <div><label>Extra monthly payment (₹)</label><input id="dbExtra" type="number" value="500" oninput="simulateDebt()"></div>
+      <div><label>Result</label><div id="dbSimResult" class="stat small" style="padding-top:8px;">—</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GOALS -->
+<section class="panel" id="panel-goals">
+  <h1 class="pageTitle">Savings Goals</h1>
+  <p class="pageSub">Turn "I want to save for X" into a tracked plan.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Add Goal</h3>
+    <div class="formRow">
+      <div><label>Goal name</label><input id="glName" placeholder="e.g. New laptop"></div>
+      <div><label>Target amount (₹)</label><input id="glTarget" type="number" placeholder="40000"></div>
+      <div><label>Saved so far (₹)</label><input id="glSaved" type="number" placeholder="5000"></div>
+      <button class="primary" onclick="addGoal()">+ Add</button>
+    </div>
+  </div>
+  <div class="grid cols-2" id="goalCards"></div>
+</section>
+
+<!-- CASH FLOW / WHAT-IF -->
+<section class="panel" id="panel-cashflow">
+  <h1 class="pageTitle">Cash Flow & What-If Simulator</h1>
+  <p class="pageSub">See how small changes ripple across your month.</p>
+  <div class="card" style="margin-bottom:20px;">
+    <canvas id="lineChart" height="220"></canvas>
+  </div>
+  <div class="grid cols-3">
+    <div class="card">
+      <h3>What if... income changes?</h3>
+      <label>Change (₹/month)</label>
+      <input type="range" id="simIncome" min="-5000" max="10000" value="0" step="500" oninput="runSim()">
+      <div class="stat small" id="simIncomeVal">₹0</div>
+    </div>
+    <div class="card">
+      <h3>What if... you cut expenses?</h3>
+      <label>Cut (%)</label>
+      <input type="range" id="simExpense" min="0" max="50" value="0" step="5" oninput="runSim()">
+      <div class="stat small" id="simExpenseVal">0%</div>
+    </div>
+    <div class="card">
+      <h3>Projected Net / Month</h3>
+      <div class="stat" id="simResult">₹0</div>
+      <div class="delta" id="simYearly">Over 12 months: ₹0</div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATORS -->
+<section class="panel" id="panel-tools">
+  <h1 class="pageTitle">Calculators & Planning</h1>
+  <p class="pageSub">Quick tools for real student money decisions.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>50/30/20 Budget Split</h3>
+      <label>Monthly income (₹)</label><input type="number" id="calcIncome" value="15000" oninput="calc502030()">
+      <div id="calc502030Result" style="margin-top:12px;"></div>
+    </div>
+    <div class="card">
+      <h3>Savings Goal Time Calculator</h3>
+      <label>Target (₹)</label><input type="number" id="calcTarget" value="40000" oninput="calcSavingsTime()">
+      <label style="margin-top:8px;">Monthly savings (₹)</label><input type="number" id="calcMonthly" value="2000" oninput="calcSavingsTime()">
+      <div class="stat small" id="calcTimeResult" style="margin-top:10px;">—</div>
+    </div>
+    <div class="card">
+      <h3>Simple Interest / Loan Estimator</h3>
+      <label>Principal (₹)</label><input type="number" id="calcP" value="50000" oninput="calcLoan()">
+      <label style="margin-top:8px;">Annual Rate (%)</label><input type="number" id="calcR" value="9" oninput="calcLoan()">
+      <label style="margin-top:8px;">Years</label><input type="number" id="calcT" value="3" oninput="calcLoan()">
+      <div class="stat small" id="calcLoanResult" style="margin-top:10px;">—</div>
+    </div>
+    <div class="card">
+      <h3>Emergency Fund Target</h3>
+      <p style="font-size:13px;color:var(--muted);">Even students should aim for 2-3 months of essential expenses set aside.</p>
+      <div class="stat small" id="efResult">—</div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORTS / TIPS -->
+<section class="panel" id="panel-reports">
+  <h1 class="pageTitle">Reports, Tips & Checklist</h1>
+  <p class="pageSub">Your financial literacy toolkit — printable, personal, practical.</p>
+
+  <div class="grid cols-2" style="margin-bottom:20px;">
+    <div class="card tipCard"><h3>💡 Tip</h3><p style="font-size:13.5px;">Track every expense above ₹50 for one month — most students underestimate small daily spends by 20-30%.</p></div>
+    <div class="card tipCard"><h3>💡 Tip</h3><p style="font-size:13.5px;">Automate a fixed amount to savings the day you get paid, not what's "left over" at month end.</p></div>
+    <div class="card tipCard"><h3>💡 Tip</h3><p style="font-size:13.5px;">Pay more than the minimum on any credit card debt — interest compounds fast and quietly.</p></div>
+    <div class="card tipCard"><h3>💡 Tip</h3><p style="font-size:13.5px;">Review subscriptions every 3 months. Unused ones are the easiest money to reclaim.</p></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Monthly Financial Checklist</h3>
+    <div class="checklist" id="checklist"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <h3>Ask Claude — Prompts to Level Up Your Money Skills</h3>
+    <ul style="font-size:13.5px;line-height:1.9;">
+      <li>"Review my last month's expenses and tell me 3 spending patterns I should fix."</li>
+      <li>"I earn ₹[X]/month as a student — build me a realistic monthly budget."</li>
+      <li>"Explain how credit card interest works using my own EMI numbers."</li>
+      <li>"What's a smart way to start investing with ₹500/month as a student in India?"</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Full Transaction Report</h3>
+    <table><thead><tr><th>Type</th><th>Detail</th><th>Category/Freq</th><th>Amount</th></tr></thead><tbody id="reportTable"></tbody></table>
+  </div>
+</section>
+
+<div class="footNote">LedgerLine — built for the ABTalks 60-Day Claude AI Mastery Challenge · All data stored locally in your browser only.</div>
+</div>
+
+<script>
+/* ---------- STATE ---------- */
+const KEY='pfcc_student_v1';
+let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  income:[{source:'Internship stipend',freq:'Monthly',amount:15000}],
+  expenses:[
+    {desc:'Canteen',cat:'Food & Canteen',amount:1800},
+    {desc:'Mobile recharge',cat:'Mobile/Data',amount:399},
+    {desc:'Auto/Bus pass',cat:'Transport',amount:600},
+    {desc:'Netflix split',cat:'Subscriptions',amount:150},
+    {desc:'Movie outing',cat:'Entertainment',amount:400}
+  ],
+  budgets:{'Food & Canteen':2000,'Transport':800,'Entertainment':600,'Subscriptions':300},
+  debts:[{name:'Education loan',total:50000,emi:2000}],
+  goals:[{name:'New laptop',target:60000,saved:8000}],
+  checklist:{}
+};
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+
+/* ---------- TABS ---------- */
+const tabsDef=[
+  ['overview','Overview'],['income','Income'],['expenses','Expenses'],['budgets','Budgets'],
+  ['debt','Debt & EMI'],['goals','Goals'],['cashflow','Cash Flow'],['tools','Calculators'],['reports','Reports & Tips']
+];
+const tabsEl=document.getElementById('tabs');
+tabsDef.forEach(([id,label],i)=>{
+  const b=document.createElement('button');
+  b.className='tab'+(i===0?' active':''); b.textContent=label; b.onclick=()=>switchTab(id);
+  b.id='tabbtn-'+id;
+  tabsEl.appendChild(b);
+});
+function switchTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tabbtn-'+id).classList.add('active');
+}
+
+/* ---------- THEME ---------- */
+const themeBtn=document.getElementById('themeBtn');
+themeBtn.onclick=()=>{
+  const cur=document.body.getAttribute('data-theme');
+  const next=cur==='light'?'dark':'light';
+  document.body.setAttribute('data-theme',next);
+  themeBtn.textContent = next==='light'?'🌙 Dark':'☀️ Light';
+  localStorage.setItem('pfcc_theme',next);
+};
+if(localStorage.getItem('pfcc_theme')){
+  document.body.setAttribute('data-theme',localStorage.getItem('pfcc_theme'));
+  themeBtn.textContent = localStorage.getItem('pfcc_theme')==='light'?'🌙 Dark':'☀️ Light';
+}
+document.getElementById('printBtn').onclick=()=>window.print();
+document.getElementById('resetBtn').onclick=()=>{ if(confirm('Reset all data? This cannot be undone.')){ localStorage.removeItem(KEY); location.reload(); } };
+
+/* ---------- HELPERS ---------- */
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function totalIncome(){ return state.income.reduce((s,i)=>s+ (i.freq==='Monthly'?Number(i.amount): i.freq==='Weekly'?Number(i.amount)*4.33: Number(i.amount)/1),0); }
+function totalExpense(){ return state.expenses.reduce((s,e)=>s+Number(e.amount),0); }
+function totalEmi(){ return state.debts.reduce((s,d)=>s+Number(d.emi),0); }
+function totalGoalSaved(){ return state.goals.reduce((s,g)=>s+Number(g.saved),0); }
+
+/* ---------- INCOME ---------- */
+function addIncome(){
+  const source=document.getElementById('inSrc').value.trim();
+  const amount=Number(document.getElementById('inAmt').value);
+  const freq=document.getElementById('inFreq').value;
+  if(!source||!amount) return;
+  state.income.push({source,amount,freq});
+  document.getElementById('inSrc').value=''; document.getElementById('inAmt').value='';
+  save();
+}
+function delIncome(i){ state.income.splice(i,1); save(); }
+
+/* ---------- EXPENSES ---------- */
+function addExpense(){
+  const desc=document.getElementById('exDesc').value.trim();
+  const amount=Number(document.getElementById('exAmt').value);
+  const cat=document.getElementById('exCat').value;
+  if(!desc||!amount) return;
+  state.expenses.push({desc,amount,cat});
+  document.getElementById('exDesc').value=''; document.getElementById('exAmt').value='';
+  save();
+}
+function delExpense(i){ state.expenses.splice(i,1); save(); }
+
+/* ---------- BUDGETS ---------- */
+function setBudget(){
+  const cat=document.getElementById('bgCat').value;
+  const amt=Number(document.getElementById('bgAmt').value);
+  if(!amt) return;
+  state.budgets[cat]=amt;
+  document.getElementById('bgAmt').value='';
+  save();
+}
+
+/* ---------- DEBT ---------- */
+function addDebt(){
+  const name=document.getElementById('dbName').value.trim();
+  const total=Number(document.getElementById('dbTotal').value);
+  const emi=Number(document.getElementById('dbEmi').value);
+  if(!name||!total) return;
+  state.debts.push({name,total,emi});
+  document.getElementById('dbName').value='';document.getElementById('dbTotal').value='';document.getElementById('dbEmi').value='';
+  save();
+}
+function delDebt(i){ state.debts.splice(i,1); save(); }
+function simulateDebt(){
+  const extra=Number(document.getElementById('dbExtra').value)||0;
+  const totalDebt=state.debts.reduce((s,d)=>s+Number(d.total),0);
+  const baseEmi=totalEmi();
+  if(totalDebt<=0 || baseEmi<=0){ document.getElementById('dbSimResult').textContent='No debt 🎉'; return; }
+  const monthsBase=Math.ceil(totalDebt/baseEmi);
+  const monthsFast=Math.ceil(totalDebt/(baseEmi+extra));
+  document.getElementById('dbSimResult').textContent = `${monthsFast} mo (vs ${monthsBase} mo) — saves ~${monthsBase-monthsFast} months`;
+}
+
+/* ---------- GOALS ---------- */
+function addGoal(){
+  const name=document.getElementById('glName').value.trim();
+  const target=Number(document.getElementById('glTarget').value);
+  const saved=Number(document.getElementById('glSaved').value)||0;
+  if(!name||!target) return;
+  state.goals.push({name,target,saved});
+  document.getElementById('glName').value='';document.getElementById('glTarget').value='';document.getElementById('glSaved').value='';
+  save();
+}
+function delGoal(i){ state.goals.splice(i,1); save(); }
+
+/* ---------- WHAT-IF SIM ---------- */
+function runSim(){
+  const incChange=Number(document.getElementById('simIncome').value);
+  const expCut=Number(document.getElementById('simExpense').value);
+  document.getElementById('simIncomeVal').textContent=(incChange>=0?'+':'')+fmt(incChange);
+  document.getElementById('simExpenseVal').textContent=expCut+'%';
+  const inc=totalIncome()+incChange;
+  const exp=totalExpense()*(1-expCut/100)+totalEmi();
+  const net=inc-exp;
+  document.getElementById('simResult').textContent=fmt(net);
+  document.getElementById('simResult').className='stat '+(net>=0?'up':'down');
+  document.getElementById('simYearly').textContent=`Over 12 months: ${fmt(net*12)}`;
+}
+
+/* ---------- CALCULATORS ---------- */
+function calc502030(){
+  const inc=Number(document.getElementById('calcIncome').value)||0;
+  document.getElementById('calc502030Result').innerHTML=`
+    <div class="rline"><span>Needs (50%)</span><b>${fmt(inc*.5)}</b></div>
+    <div class="rline"><span>Wants (30%)</span><b>${fmt(inc*.3)}</b></div>
+    <div class="rline"><span>Savings (20%)</span><b>${fmt(inc*.2)}</b></div>`;
+}
+function calcSavingsTime(){
+  const t=Number(document.getElementById('calcTarget').value)||0;
+  const m=Number(document.getElementById('calcMonthly').value)||1;
+  const months=Math.ceil(t/m);
+  document.getElementById('calcTimeResult').textContent = months+' months (~'+(months/12).toFixed(1)+' yrs)';
+}
+function calcLoan(){
+  const p=Number(document.getElementById('calcP').value)||0;
+  const r=Number(document.getElementById('calcR').value)||0;
+  const t=Number(document.getElementById('calcT').value)||0;
+  const interest=p*r*t/100;
+  document.getElementById('calcLoanResult').textContent = `Interest: ${fmt(interest)} · Total repay: ${fmt(p+interest)}`;
+}
+
+/* ---------- CHARTS (canvas, no libs) ---------- */
+function drawPie(){
+  const cv=document.getElementById('pieChart'); const ctx=cv.getContext('2d');
+  cv.width=cv.clientWidth; cv.height=220;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const byCat={};
+  state.expenses.forEach(e=>{ byCat[e.cat]=(byCat[e.cat]||0)+Number(e.amount); });
+  const cats=Object.keys(byCat);
+  if(cats.length===0){ ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted'); ctx.fillText('No expenses yet',10,20); return; }
+  const total=cats.reduce((s,c)=>s+byCat[c],0);
+  const colors=['#1f7a5c','#c98a2c','#b5423a','#4a7fb5','#8a5cb5','#5cb5a5','#b58a5c','#7a5c1f'];
+  let start=-Math.PI/2;
+  const cx=cv.width/2, cy=100, r=85;
+  cats.forEach((c,i)=>{
+    const slice=byCat[c]/total*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+slice);
+    ctx.closePath(); ctx.fillStyle=colors[i%colors.length]; ctx.fill();
+    start+=slice;
+  });
+  // legend
+  let ly=210, lx=10;
+  ctx.font='11px sans-serif';
+  cats.forEach((c,i)=>{
+    ctx.fillStyle=colors[i%colors.length];
+    ctx.fillRect(lx,ly,9,9);
+    ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--ink');
+    const label=c+' ('+Math.round(byCat[c]/total*100)+'%)';
+    ctx.fillText(label,lx+13,ly+9);
+    lx+=ctx.measureText(label).width+30;
+    if(lx>cv.width-100){lx=10; ly+=16;}
+  });
+}
+function drawLine(){
+  const cv=document.getElementById('lineChart'); const ctx=cv.getContext('2d');
+  cv.width=cv.clientWidth; cv.height=220;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const inc=totalIncome(), exp=totalExpense()+totalEmi();
+  let bal=0; const pts=[];
+  for(let m=0;m<12;m++){ bal += (inc-exp); pts.push(bal); }
+  const max=Math.max(...pts,1), min=Math.min(...pts,0);
+  const range=(max-min)||1;
+  const w=cv.width, h=200, pad=20;
+  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--accent');
+  ctx.lineWidth=2; ctx.beginPath();
+  pts.forEach((v,i)=>{
+    const x=pad+i*(w-2*pad)/11;
+    const y=h-pad-((v-min)/range)*(h-2*pad);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');
+  ctx.font='10px sans-serif';
+  ctx.fillText('Projected 12-month balance trend (at current pace)',pad,15);
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  // income table
+  document.getElementById('incomeTable').innerHTML = state.income.map((i,idx)=>
+    `<tr><td>${i.source}</td><td><span class="tagcat">${i.freq}</span></td><td>${fmt(i.amount)}</td><td><button class="del" onclick="delIncome(${idx})">✕</button></td></tr>`
+  ).join('') || '<tr><td colspan=4 style="color:var(--muted)">No income added yet.</td></tr>';
+
+  // expense table
+  document.getElementById('expenseTable').innerHTML = state.expenses.map((e,idx)=>
+    `<tr><td>${e.desc}</td><td><span class="tagcat">${e.cat}</span></td><td>${fmt(e.amount)}</td><td><button class="del" onclick="delExpense(${idx})">✕</button></td></tr>`
+  ).join('') || '<tr><td colspan=4 style="color:var(--muted)">No expenses added yet.</td></tr>';
+
+  // budgets
+  const byCat={};
+  state.expenses.forEach(e=>{ byCat[e.cat]=(byCat[e.cat]||0)+Number(e.amount); });
+  document.getElementById('budgetCards').innerHTML = Object.keys(state.budgets).map(cat=>{
+    const spent=byCat[cat]||0, lim=state.budgets[cat];
+    const pct=Math.min(100, spent/lim*100);
+    const cls = pct>=100?'bad':pct>=80?'warn':'';
+    return `<div class="card"><h3>${cat}</h3>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>${fmt(spent)} spent</span><span style="color:var(--muted)">of ${fmt(lim)}</span></div>
+      <div class="barTrack"><div class="barFill ${cls}" style="width:${pct}%"></div></div></div>`;
+  }).join('') || '<p style="color:var(--muted)">No budgets set yet.</p>';
+
+  // debts
+  document.getElementById('debtCards').innerHTML = state.debts.map((d,idx)=>{
+    const monthsLeft=Math.ceil(d.total/(d.emi||1));
+    return `<div class="card"><h3>${d.name} <button class="del" style="float:right" onclick="delDebt(${idx})">✕</button></h3>
+      <div class="stat small">${fmt(d.total)}</div>
+      <div class="delta">EMI ${fmt(d.emi)}/mo · ~${monthsLeft} months to clear</div></div>`;
+  }).join('') || '<p style="color:var(--muted)">No debts added — nice.</p>';
+  simulateDebt();
+
+  // goals
+  document.getElementById('goalCards').innerHTML = state.goals.map((g,idx)=>{
+    const pct=Math.min(100,g.saved/g.target*100);
+    return `<div class="card"><h3>${g.name} <button class="del" style="float:right" onclick="delGoal(${idx})">✕</button></h3>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>${fmt(g.saved)} saved</span><span style="color:var(--muted)">of ${fmt(g.target)}</span></div>
+      <div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div>
+      <div class="delta">${pct.toFixed(0)}% there</div></div>`;
+  }).join('') || '<p style="color:var(--muted)">No goals yet — add one to start tracking.</p>';
+
+  // overview stats
+  const inc=totalIncome(), exp=totalExpense(), debt=totalEmi(), gsaved=totalGoalSaved();
+  const net=inc-exp-debt;
+  document.getElementById('rIncome').textContent=fmt(inc);
+  document.getElementById('rExpense').textContent=fmt(exp);
+  document.getElementById('rDebt').textContent=fmt(debt);
+  document.getElementById('rSaved').textContent=fmt(gsaved);
+  document.getElementById('rNet').textContent=fmt(net);
+  document.getElementById('ovIncome').textContent=fmt(inc);
+  document.getElementById('ovExpense').textContent=fmt(exp);
+  document.getElementById('ovExpenseDelta').textContent = inc>0? Math.round(exp/inc*100)+'% of income' : '—';
+  const savingsRate = inc>0? Math.max(0, Math.round((inc-exp-debt)/inc*100)) : 0;
+  document.getElementById('ovSavingsRate').textContent = savingsRate+'%';
+  document.getElementById('ovDebtLoad').textContent=fmt(debt);
+
+  // health score: savings rate, budget adherence, debt ratio
+  let score=50;
+  score += Math.min(30, savingsRate*0.8);
+  const debtRatio = inc>0? debt/inc : 0;
+  score -= Math.min(25, debtRatio*100*0.5);
+  const overBudget = Object.keys(state.budgets).filter(c=> (byCat[c]||0) > state.budgets[c]).length;
+  score -= overBudget*5;
+  score = Math.max(5, Math.min(95, Math.round(score)));
+  document.getElementById('scoreNum').textContent=score;
+  const circumference=377;
+  document.getElementById('scoreArc').setAttribute('stroke-dashoffset', circumference - (score/100*circumference));
+  const scoreColor = score>=70?'var(--accent)':score>=45?'var(--accent2)':'var(--danger)';
+  document.getElementById('scoreArc').setAttribute('stroke',scoreColor);
+  let label='Needs Attention', desc="Your expenses and debt are eating into your income. Let's fix that.";
+  if(score>=70){ label='Strong Footing'; desc="You're saving well and managing debt responsibly. Keep it up."; }
+  else if(score>=45){ label='On Track'; desc="Decent balance, but there's room to tighten a category or two."; }
+  document.getElementById('scoreLabel').textContent=label;
+  document.getElementById('scoreDesc').textContent=desc;
+  document.getElementById('scoreTags').innerHTML = `
+    <span class="pill ${savingsRate>=20?'good':savingsRate>=10?'warn':'bad'}">Savings ${savingsRate}%</span>
+    <span class="pill ${debtRatio<0.2?'good':debtRatio<0.4?'warn':'bad'}">Debt load ${Math.round(debtRatio*100)}%</span>
+    <span class="pill ${overBudget===0?'good':'warn'}">${overBudget} over-budget</span>`;
+
+  // AI insights
+  const insights=[];
+  if(savingsRate<10) insights.push({t:'Boost your savings rate',d:`You're saving only ${savingsRate}% of income. Try automating ${fmt(inc*0.1)} to savings right after you get paid.`,cls:'bad'});
+  else insights.push({t:'Good savings habit',d:`You're saving ${savingsRate}% of income — above the typical student average. Consider directing extra towards your goals.`,cls:''});
+  Object.keys(state.budgets).forEach(c=>{
+    if((byCat[c]||0) > state.budgets[c]) insights.push({t:`${c} over budget`,d:`You've spent ${fmt(byCat[c])} against a ${fmt(state.budgets[c])} limit. Consider trimming this category next month.`,cls:'warn'});
+  });
+  if(debtRatio>0.3) insights.push({t:'High EMI burden',d:`EMIs take up ${Math.round(debtRatio*100)}% of income. Use the Debt Payoff Simulator to see how extra payments shorten this.`,cls:'bad'});
+  if(state.goals.length===0) insights.push({t:'Set a savings goal',d:"You don't have any goals tracked yet. Even a small target helps build the savings habit.",cls:''});
+  document.getElementById('aiInsights').innerHTML = insights.map(i=>`<div class="insight ${i.cls}"><b>${i.t}</b>${i.d}</div>`).join('');
+
+  // report table
+  const rows=[];
+  state.income.forEach(i=>rows.push(`<tr><td>Income</td><td>${i.source}</td><td>${i.freq}</td><td>${fmt(i.amount)}</td></tr>`));
+  state.expenses.forEach(e=>rows.push(`<tr><td>Expense</td><td>${e.desc}</td><td>${e.cat}</td><td>${fmt(e.amount)}</td></tr>`));
+  state.debts.forEach(d=>rows.push(`<tr><td>Debt</td><td>${d.name}</td><td>EMI</td><td>${fmt(d.emi)}</td></tr>`));
+  document.getElementById('reportTable').innerHTML = rows.join('') || '<tr><td colspan=4 style="color:var(--muted)">No data yet.</td></tr>';
+
+  // checklist
+  const items=['Reviewed all expenses this month','Stayed within budget in 3+ categories','Paid EMI/debt on time','Added to at least one savings goal','Checked for unused subscriptions'];
+  document.getElementById('checklist').innerHTML = items.map((it,idx)=>
+    `<label><input type="checkbox" ${state.checklist[idx]?'checked':''} onchange="toggleCheck(${idx})"> ${it}</label>`
+  ).join('');
+
+  drawPie(); drawLine();
+  calc502030(); calcSavingsTime(); calcLoan();
+  document.getElementById('efResult').textContent = fmt((exp+debt)*2.5);
+  runSim();
+}
+function toggleCheck(idx){ state.checklist[idx]=!state.checklist[idx]; save(); }
+
+window.addEventListener('resize', ()=>{ drawPie(); drawLine(); });
+render();
+</script>
+</body>
+</html>
